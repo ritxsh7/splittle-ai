@@ -1,0 +1,16 @@
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+target/
+*.class
+*.jar
+
+node_modules/
+dist/
+
+.env
+.env.*
+application-local.yml
+application-local.properties
