@@ -18,7 +18,7 @@ import java.util.UUID;
  */
 public final class MoneySplitter {
 
-    private static final Comparator<UUID> UUID_LEXICAL_ORDER = Comparator.comparing(UUID::toString);
+    private static final Comparator<UUID> UUID_LEXICAL_ORDER = (a, b) -> a.toString().compareTo(b.toString());
 
     private record ProportionalAllocation(UUID userId, long floorMoneyUnits, BigInteger remainderNumerator) {
     }
@@ -117,9 +117,13 @@ public final class MoneySplitter {
 
         long leftover = sharedChargeMoneyUnits - floorSum;
         List<ProportionalAllocation> ranked = new ArrayList<>(candidates);
-        ranked.sort(Comparator.comparing(ProportionalAllocation::remainderNumerator)
-                .reversed()
-                .thenComparing(ProportionalAllocation::userId, UUID_LEXICAL_ORDER));
+        ranked.sort((a, b) -> {
+            int remCmp = b.remainderNumerator().compareTo(a.remainderNumerator());
+            if (remCmp != 0) {
+                return remCmp;
+            }
+            return UUID_LEXICAL_ORDER.compare(a.userId(), b.userId());
+        });
 
         Map<UUID, Long> allocated = new HashMap<>(entries.size());
         for (int i = 0; i < ranked.size(); i++) {

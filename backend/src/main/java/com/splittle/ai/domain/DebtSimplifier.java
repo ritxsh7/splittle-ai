@@ -14,9 +14,13 @@ import java.util.UUID;
  */
 public final class DebtSimplifier {
 
-    private static final Comparator<BalanceNode> HEAP_ORDER =
-            Comparator.comparing(BalanceNode::amount).reversed()
-                    .thenComparing(BalanceNode::userId, Comparator.comparing(UUID::toString));
+    private static final Comparator<BalanceNode> HEAP_ORDER = (a, b) -> {
+        int amountCmp = b.amount().compareTo(a.amount());
+        if (amountCmp != 0) {
+            return amountCmp;
+        }
+        return a.userId().toString().compareTo(b.userId().toString());
+    };
 
     private record BalanceNode(UUID userId, BigInteger amount) {
     }
